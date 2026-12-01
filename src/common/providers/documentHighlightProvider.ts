@@ -46,26 +46,28 @@ export class DocumentHighlightProvider {
         sourceFile,
       ).symbol;
 
-      const references = References.find(definitionNode, params.program);
+      const references = References.find(
+        definitionNode,
+        params.program,
+        sourceFile,
+      );
 
       if (references) {
-        return references
-          .filter((a) => a.uri === params.textDocument.uri)
-          .map((a) =>
-            DocumentHighlight.create(
-              Range.create(
-                Position.create(
-                  a.node.startPosition.row,
-                  a.node.startPosition.column,
-                ),
-                Position.create(
-                  a.node.endPosition.row,
-                  a.node.endPosition.column,
-                ),
+        return references.map((a) =>
+          DocumentHighlight.create(
+            Range.create(
+              Position.create(
+                a.node.startPosition.row,
+                a.node.startPosition.column,
               ),
-              DocumentHighlightKind.Text,
+              Position.create(
+                a.node.endPosition.row,
+                a.node.endPosition.column,
+              ),
             ),
-          );
+            DocumentHighlightKind.Text,
+          ),
+        );
       }
     }
 
