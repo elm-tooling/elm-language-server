@@ -16,6 +16,7 @@ import {
   DefinitionProvider,
   DiagnosticsProvider,
   DocumentFormattingProvider,
+  DocumentHighlightProvider,
   DocumentSymbolProvider,
   ElmMakeDiagnostics,
   FoldingRangeProvider,
@@ -223,6 +224,7 @@ export class Server implements ILanguageServer {
     new TypeDefinitionProvider();
     new ReferencesProvider();
     new DocumentSymbolProvider();
+    new DocumentHighlightProvider();
     new WorkspaceSymbolProvider();
     new CodeLensProvider();
     new SelectionRangeProvider();

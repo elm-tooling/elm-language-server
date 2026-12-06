@@ -16,5 +16,6 @@ export * from "./renameProvider.js";
 export * from "./workspaceSymbolProvider.js";
 export * from "./linkedEditingRangesProvider.js";
 export * from "./typeDefinitionProvider.js";
+export * from "./documentHighlightProvider.js";
 import "./codeAction/index.js";
 import "./codeActionLs/index.js";
