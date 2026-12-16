@@ -34,6 +34,7 @@ export class CapabilityCalculator {
       definitionProvider: true,
       documentFormattingProvider: true,
       documentSymbolProvider: { label: "Elm" },
+      documentHighlightProvider: true,
       executeCommandProvider: {
         commands: [
           ElmMakeDiagnostics.CODE_ACTION_ELM_MAKE,
