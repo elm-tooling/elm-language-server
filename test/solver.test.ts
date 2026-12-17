@@ -102,6 +102,29 @@ describe("module resolution solver", () => {
     test([], []);
   });
 
+  it("resolves matching exact root and transitive constraints", () => {
+    const exact = c("1.0.0 <= v <= 1.0.0");
+    const version = v(1, 0, 0);
+    return test(
+      [
+        ["B", exact],
+        ["Z", exact],
+      ],
+      [
+        ["B", version],
+        ["Z", version],
+      ],
+      {
+        get: (name) => [
+          {
+            version,
+            dependencies: new Map(name === "B" ? [["Z", exact]] : []),
+          },
+        ],
+      },
+    );
+  });
+
   it("trivial resolve", () => {
     test(
       [["C", c("1.0.0 <= v < 2.0.0")]],
