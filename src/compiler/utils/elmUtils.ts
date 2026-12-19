@@ -286,7 +286,7 @@ export function constraintIntersect(
     !newUpper ||
     !newLowerOp ||
     !newUpperOp ||
-    versionCompare(newLower, newUpper) !== -1
+    !filterSemver(newLower, newUpper, merge(newLowerOp, newUpperOp))
   ) {
     return;
   }
