@@ -99,7 +99,7 @@ describe("module resolution solver", () => {
   }
 
   it("handles empty input", () => {
-    test([], []);
+    return test([], []);
   });
 
   it("resolves matching exact root and transitive constraints", () => {
@@ -126,7 +126,7 @@ describe("module resolution solver", () => {
   });
 
   it("trivial resolve", () => {
-    test(
+    return test(
       [["C", c("1.0.0 <= v < 2.0.0")]],
       [
         ["B", v(1, 0, 2)],
@@ -136,11 +136,11 @@ describe("module resolution solver", () => {
   });
 
   it("picks highest available version", () => {
-    test([["B", c("1.0.0 <= v < 2.0.0")]], [["B", v(1, 0, 3)]]);
+    return test([["B", c("1.0.0 <= v < 2.0.0")]], [["B", v(1, 0, 3)]]);
   });
 
   it("resolve mutual constraints", () => {
-    test(
+    return test(
       [
         ["B", c("1.0.0 <= v < 1.0.4")],
         ["C", c("1.0.0 <= v < 2.0.0")],
@@ -153,7 +153,7 @@ describe("module resolution solver", () => {
   });
 
   it("resolve mutual constraints - multiple levels", () => {
-    test(
+    return test(
       [
         ["B", c("1.0.0 <= v < 1.0.4")],
         ["C", c("1.0.0 <= v < 2.0.0")],
@@ -168,7 +168,7 @@ describe("module resolution solver", () => {
   });
 
   it("resolve extended constraints can be merged", () => {
-    test(
+    return test(
       [
         ["A", c("1.0.0 <= v < 2.0.0")],
         ["B", c("1.0.0 <= v < 2.1.0")],
@@ -203,7 +203,7 @@ describe("module resolution solver", () => {
   });
 
   it("resolve extended constraints cannot be merged - conflict on B", () => {
-    test(
+    return test(
       [
         ["A", c("1.0.0 <= v < 2.0.0")],
         ["B", c("1.0.0 <= v < 2.0.0")],
@@ -234,15 +234,15 @@ describe("module resolution solver", () => {
   });
 
   it("no solution because version constraint is lower than lowest version in package cache", () => {
-    test([["C", c("0.0.0 <= v < 1.0.0")]], undefined);
+    return test([["C", c("0.0.0 <= v < 1.0.0")]], undefined);
   });
 
   it("no solution because version constraint is higher than max version in package cache", () => {
-    test([["C", c("9.0.0 <= v < 10.0.0")]], undefined);
+    return test([["C", c("9.0.0 <= v < 10.0.0")]], undefined);
   });
 
   it("no solution because mutual constraints conflict with each other", () => {
-    test(
+    return test(
       [
         ["B", c("1.0.3 <= v < 1.0.4")],
         ["C", c("1.0.0 <= v < 2.0.0")],

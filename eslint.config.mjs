@@ -9,7 +9,7 @@ export default [
   eslint.configs.recommended,
   ...tseslint.configs["flat/recommended-type-checked"],
   {
-    files: ["**/*.ts"],
+    files: ["**/*.{ts,mts}"],
     languageOptions: {
       parserOptions: {
         project: ["./tsconfig.json", "./test/tsconfig.json"],
@@ -51,7 +51,7 @@ export default [
     },
   },
   {
-    files: ["test/**/*.ts"],
+    files: ["test/**/*.{ts,mts}"],
     rules: {
       "no-useless-escape": "warn",
       "@typescript-eslint/ban-ts-comment": "warn",
