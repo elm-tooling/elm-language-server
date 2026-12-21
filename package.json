@@ -32,7 +32,7 @@
   "devDependencies": {
     "@elm-tooling/tree-sitter-elm": "5.9.4",
     "@eslint/js": "^10.0.1",
-    "@tanstack/oracles": "^0.0.1",
+    "@tanstack/oracles": "^0.0.7",
     "@types/jest": "^30.0.0",
     "@types/node": "^26.2.0",
     "@typescript-eslint/eslint-plugin": "^8.66.0",
