@@ -10,6 +10,7 @@ export class References {
   public static find(
     definitionNode: ISymbol | undefined,
     program: IProgram,
+    singleSource?: ISourceFile,
   ): { node: SyntaxNode; uri: string }[] {
     const references: { node: SyntaxNode; uri: string }[] = [];
 
@@ -21,16 +22,22 @@ export class References {
       );
 
       if (definitionSourceFile) {
+        const includeDefFile =
+          !singleSource || singleSource.uri === definitionSourceFile.uri;
+        const defFileScope = includeDefFile && definitionSourceFile.writeable;
+
         let imports: { [uri: string]: Imports } | undefined;
         const getImports = (): { [uri: string]: Imports } =>
-          (imports ??= Object.fromEntries(
-            checker
-              .getImportingModules(definitionSourceFile, true)
-              .map((sourceFile) => [
-                sourceFile.uri,
-                checker.getAllImports(sourceFile),
-              ]),
-          ));
+          (imports ??= singleSource
+            ? { [singleSource.uri]: checker.getAllImports(singleSource) }
+            : Object.fromEntries(
+                checker
+                  .getImportingModules(definitionSourceFile, true)
+                  .map((sourceFile) => [
+                    sourceFile.uri,
+                    checker.getAllImports(sourceFile),
+                  ]),
+              ));
 
         const moduleNameNode = TreeUtils.getModuleNameNode(
           definitionSourceFile.tree,
@@ -43,7 +50,7 @@ export class References {
                   definitionNode.node.parent,
                 )?.childForFieldName("name");
 
-                if (annotationNameNode && definitionSourceFile.writeable) {
+                if (annotationNameNode && defFileScope) {
                   references.push({
                     node: annotationNameNode,
                     uri: definitionNode.node.tree.uri,
@@ -60,7 +67,7 @@ export class References {
                   : undefined);
               if (functionNameNode) {
                 const functionName = functionNameNode.text;
-                if (definitionSourceFile.writeable) {
+                if (defFileScope) {
                   references.push({
                     node: functionNameNode,
                     uri: definitionNode.node.tree.uri,
@@ -78,7 +85,7 @@ export class References {
                       functionName,
                     );
 
-                if (localFunctions && definitionSourceFile.writeable) {
+                if (localFunctions && defFileScope) {
                   references.push(
                     ...localFunctions.map((node) => {
                       return { node, uri: definitionNode.node.tree.uri };
@@ -100,7 +107,7 @@ export class References {
                       functionName,
                     );
 
-                    if (exposedNode && definitionSourceFile.writeable) {
+                    if (exposedNode && defFileScope) {
                       references.push({
                         node: exposedNode,
                         uri: definitionNode.node.tree.uri,
@@ -190,7 +197,7 @@ export class References {
                 );
               if (portNameNode) {
                 const portName = portNameNode.text;
-                if (definitionSourceFile.writeable) {
+                if (defFileScope) {
                   references.push({
                     node: portNameNode,
                     uri: definitionNode.node.tree.uri,
@@ -202,7 +209,7 @@ export class References {
                   portName,
                 );
 
-                if (localCallsToPort && definitionSourceFile.writeable) {
+                if (localCallsToPort && defFileScope) {
                   references.push(
                     ...localCallsToPort.map((node) => {
                       return { node, uri: definitionNode.node.tree.uri };
@@ -224,7 +231,7 @@ export class References {
                       portName,
                     );
 
-                    if (exposedNode && definitionSourceFile.writeable) {
+                    if (exposedNode && defFileScope) {
                       references.push({
                         node: exposedNode,
                         uri: definitionNode.node.tree.uri,
@@ -316,7 +323,7 @@ export class References {
 
               if (typeOrTypeAliasNameNode) {
                 const typeOrTypeAliasName = typeOrTypeAliasNameNode.text;
-                if (definitionSourceFile.writeable) {
+                if (defFileScope) {
                   references.push({
                     node: typeOrTypeAliasNameNode,
                     uri: definitionNode.node.tree.uri,
@@ -328,7 +335,7 @@ export class References {
                   typeOrTypeAliasName,
                   definitionNode.type,
                 );
-                if (definitionSourceFile.writeable) {
+                if (defFileScope) {
                   references.push(
                     ...localFunctions.map((node) => {
                       return { node, uri: definitionNode.node.tree.uri };
@@ -351,7 +358,7 @@ export class References {
                         typeOrTypeAliasName,
                       );
 
-                    if (exposedNode && definitionSourceFile.writeable) {
+                    if (exposedNode && defFileScope) {
                       references.push({
                         node: exposedNode,
                         uri: definitionNode.node.tree.uri,
@@ -433,7 +440,7 @@ export class References {
 
           case "Module":
             if (moduleNameNode) {
-              if (definitionSourceFile.writeable) {
+              if (defFileScope) {
                 references.push({
                   node: moduleNameNode,
                   uri: definitionNode.node.tree.uri,
@@ -486,7 +493,7 @@ export class References {
             break;
 
           case "FunctionParameter":
-            if (definitionSourceFile.writeable) {
+            if (defFileScope) {
               references.push({
                 node: definitionNode.node,
                 uri: definitionNode.node.tree.uri,
@@ -521,7 +528,7 @@ export class References {
             break;
 
           case "CasePattern":
-            if (definitionSourceFile.writeable) {
+            if (defFileScope) {
               references.push({
                 node: definitionNode.node,
                 uri: definitionNode.node.tree.uri,
@@ -553,7 +560,7 @@ export class References {
             break;
 
           case "AnonymousFunctionParameter":
-            if (definitionSourceFile.writeable) {
+            if (defFileScope) {
               references.push({
                 node: definitionNode.node,
                 uri: definitionNode.node.tree.uri,
@@ -584,7 +591,7 @@ export class References {
           case "UnionConstructor":
             if (definitionNode.node.firstChild && moduleNameNode) {
               const nameNode = definitionNode.node.firstChild;
-              if (definitionSourceFile.writeable) {
+              if (defFileScope) {
                 references.push({
                   node: nameNode,
                   uri: definitionNode.node.tree.uri,
@@ -656,32 +663,37 @@ export class References {
               const fieldName = definitionNode.node.childForFieldName("name");
 
               if (fieldName) {
-                references.push({
-                  node: fieldName,
-                  uri: definitionNode.node.tree.uri,
-                });
+                if (defFileScope) {
+                  references.push({
+                    node: fieldName,
+                    uri: definitionNode.node.tree.uri,
+                  });
 
-                references.push(
-                  ...this.getFieldReferences(
-                    fieldName.text,
-                    definitionNode,
-                    definitionSourceFile,
-                    program,
-                  ),
-                );
-
-                checker
-                  .getImportingModules(definitionSourceFile)
-                  .forEach((sourceFileToCheck) =>
-                    references.push(
-                      ...this.getFieldReferences(
-                        fieldName.text,
-                        definitionNode,
-                        sourceFileToCheck,
-                        program,
-                      ),
+                  references.push(
+                    ...this.getFieldReferences(
+                      fieldName.text,
+                      definitionNode,
+                      definitionSourceFile,
+                      program,
                     ),
                   );
+                }
+
+                (singleSource
+                  ? singleSource.uri !== definitionSourceFile.uri
+                    ? [singleSource]
+                    : []
+                  : checker.getImportingModules(definitionSourceFile)
+                ).forEach((sourceFileToCheck) =>
+                  references.push(
+                    ...this.getFieldReferences(
+                      fieldName.text,
+                      definitionNode,
+                      sourceFileToCheck,
+                      program,
+                    ),
+                  ),
+                );
               }
             }
             break;
