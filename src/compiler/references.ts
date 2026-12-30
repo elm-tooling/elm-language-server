@@ -496,13 +496,10 @@ export class References {
                 "function_declaration_left",
                 definitionNode.node,
               );
-              if (
-                valueDeclaration &&
-                valueDeclaration.nextNamedSibling &&
-                valueDeclaration.nextNamedSibling.nextNamedSibling
-              ) {
+              if (valueDeclaration) {
+                // The body field skips comments between the `=` and the body.
                 const functionBody =
-                  valueDeclaration.nextNamedSibling.nextNamedSibling;
+                  valueDeclaration.parent?.childForFieldName("body");
                 if (functionBody) {
                   const parameters = this.findParameterUsage(
                     functionBody,
