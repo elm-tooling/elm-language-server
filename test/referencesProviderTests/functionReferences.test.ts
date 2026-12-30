@@ -170,6 +170,18 @@ bar = foo 1
     await testBase.testReferences(source);
   });
 
+  it(`function parameter references when a comment precedes the body`, async () => {
+    const source = `
+--@ Module.elm
+foo x =
+  --^
+    -- some comment
+    x + 1
+  --X
+`;
+    await testBase.testReferences(source);
+  });
+
   it(`function annotation gets a reference`, async () => {
     const source = `
 --@ Module.elm

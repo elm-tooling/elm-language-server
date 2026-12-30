@@ -158,6 +158,28 @@ foo =
     await testRename(source, "bar", expectedResult);
   });
 
+  it("renaming a function parameter when a comment precedes the body", async () => {
+    const source = `
+--@ Test.elm
+module Test exposing (test)
+
+test x =
+   --^
+    -- some comment
+    x + 1
+`;
+
+    const expectedResult = `
+--@ Test.elm
+module Test exposing (test)
+
+test y =
+    y + 1
+`;
+
+    await testRename(source, "y", expectedResult);
+  });
+
   it("renaming a qualified value function part", async () => {
     const source = `
 --@ Test.elm
